@@ -1,0 +1,120 @@
+/* 站内改字：独立的编辑面板、改动清单与保存状态。全部样式挂在 #copy-ui 下。 */
+#copy-ui{position:fixed;inset:0;z-index:130;pointer-events:none;font-family:'Microsoft YaHei UI','Microsoft YaHei',sans-serif;color:#eef7f3;text-align:left;line-height:1.5}
+#copy-ui *{box-sizing:border-box}
+body.copy-editing #copy-ui{z-index:1000}
+#copy-ui button{font-family:inherit}
+#copy-ui button:focus-visible{outline:2px solid #ffd27d;outline-offset:2px}
+.copy-toggle{position:absolute;top:24px;right:24px;height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 15px 0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.17);background:rgba(8,22,30,.92);color:#f0f8f5;font-size:13.5px;font-weight:700;letter-spacing:.08em;cursor:pointer;pointer-events:auto;box-shadow:0 10px 28px rgba(0,0,0,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .22s,border-color .22s,color .22s,transform .22s}
+.copy-toggle svg{width:15px;height:15px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.copy-toggle:hover{border-color:rgba(255,210,125,.7);color:#ffd98c;transform:translateY(-1px)}
+.copy-toggle[aria-pressed="true"]{background:#ffd27d;border-color:#ffd27d;color:#12232c}
+.copy-toggle[aria-pressed="true"]:hover{color:#12232c;background:#ffe0a0;border-color:#ffe0a0}
+.copy-dock{position:absolute;left:50%;bottom:18px;transform:translate(-50%,14px);opacity:0;visibility:hidden;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 28px);padding:9px 10px 9px 16px;border-radius:18px;border:1px solid rgba(156,216,203,.2);background:rgba(6,20,28,.96);box-shadow:0 22px 55px rgba(0,0,0,.42),0 0 0 1px rgba(0,0,0,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:opacity .24s,transform .32s cubic-bezier(.16,.84,.24,1),visibility .24s;white-space:nowrap}
+body.copy-editing .copy-dock{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.copy-status{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#b8d1d0;letter-spacing:.02em}
+.copy-status .dot{width:7px;height:7px;border-radius:50%;flex:none;background:#7de8cf;box-shadow:0 0 10px rgba(125,232,207,.65)}
+.copy-status.is-saving .dot{background:#ffd27d;box-shadow:0 0 10px rgba(255,210,125,.55);animation:copyPulse 1s ease-in-out infinite}
+.copy-status.is-error .dot{background:#ff9f87;box-shadow:0 0 10px rgba(255,159,135,.5)}
+@keyframes copyPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.copy-chip{appearance:none;height:34px;display:inline-flex;align-items:center;gap:5px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,210,125,.32);background:rgba(255,210,125,.08);color:#ffdb98;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}
+.copy-chip b{font-family:Bahnschrift,Consolas,monospace;font-size:13.5px;font-weight:700}
+.copy-chip:hover{background:rgba(255,210,125,.16);border-color:rgba(255,210,125,.58)}
+.copy-actions{display:flex;align-items:center;gap:6px}
+.copy-actions button,.copy-editor-foot button{appearance:none;height:34px;padding:0 12px;border-radius:9px;border:1px solid transparent;background:rgba(255,255,255,.065);color:#d6e5e4;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,border-color .2s,opacity .2s}
+.copy-actions button:hover,.copy-editor-foot button:hover{background:rgba(255,255,255,.12);color:#fff}
+#copy-ui button:disabled{opacity:.34;cursor:default;pointer-events:none}
+#copy-ui .primary{background:#ffd27d;color:#12242d;border-color:#ffd27d;font-weight:700}
+#copy-ui .primary:hover{background:#ffe1a1;color:#12242d}
+#copy-ui .quiet-danger{color:#ffbba9}
+#copy-ui .copy-actions #copy-reset-all.is-armed{background:#ffd27d;border-color:#ffd27d;color:#12242d}
+.copy-hover{position:absolute;display:none;pointer-events:none;z-index:1;border:1.5px solid rgba(255,196,90,.96);background:rgba(255,196,90,.15);border-radius:4px;box-shadow:0 0 0 2px rgba(6,20,28,.28),0 0 0 4px rgba(255,196,90,.12)}
+.copy-hover span{position:absolute;left:-1px;top:-24px;height:21px;display:inline-flex;align-items:center;padding:0 7px;border-radius:4px 4px 4px 0;background:#ffd27d;color:#15252d;font-size:11px;font-weight:700;letter-spacing:.05em;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.copy-hover.flip span{top:auto;bottom:-24px;border-radius:0 4px 4px 4px}
+.copy-editor{position:absolute;left:50%;bottom:96px;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 142px);overflow:auto;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,14px) scale(.985);padding:18px 20px 16px;border-radius:18px;border:1px solid rgba(255,210,125,.3);background:linear-gradient(155deg,rgba(14,35,45,.99),rgba(6,20,28,.99));box-shadow:0 28px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);transition:opacity .2s,transform .26s cubic-bezier(.16,.84,.24,1),visibility 0s linear .2s;z-index:40}
+.copy-editor.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1);transition:opacity .2s,transform .26s cubic-bezier(.16,.84,.24,1),visibility 0s linear 0s}
+.copy-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.copy-editor-kicker{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.13em;color:#ffd989}
+.copy-editor-kicker i{width:6px;height:6px;border-radius:50%;background:#ffd27d;box-shadow:0 0 9px rgba(255,210,125,.55)}
+.copy-x{appearance:none;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#a9c5c6;font-size:18px;line-height:28px;text-align:center;cursor:pointer;transition:background .2s,color .2s}
+.copy-x:hover{background:rgba(255,255,255,.11);color:#fff}
+.copy-orig-wrap{margin-top:11px;padding:9px 12px 10px;border-left:2px solid rgba(125,232,207,.6);border-radius:0 8px 8px 0;background:rgba(255,255,255,.04);max-height:82px;overflow:auto}
+.copy-orig-wrap .lab{display:block;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#79bfb3}
+.copy-orig-wrap p{margin-top:3px;font-size:13.5px;line-height:1.6;color:#a6c4c5;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy-field-label{display:block;margin-top:12px;font-size:12px;font-weight:700;letter-spacing:.1em;color:#ffd989}
+#copy-input{display:block;width:100%;min-height:82px;max-height:180px;margin-top:6px;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#f8fcf9;font-family:inherit;font-size:17px;font-weight:500;line-height:1.6;letter-spacing:.01em;outline:none;resize:none;overflow-y:auto;transition:border-color .2s,box-shadow .2s}
+#copy-input:focus{border-color:rgba(255,210,125,.72);box-shadow:0 0 0 3px rgba(255,210,125,.12)}
+.copy-editor-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin-top:11px}
+.copy-occurrence{font-size:12px;line-height:1.55;color:#89aaac;letter-spacing:.02em}
+.copy-editor-btns{display:flex;gap:7px}
+.copy-editor-foot .ghost-danger{background:rgba(255,150,128,.08);color:#ffbba9;border-color:rgba(255,150,128,.18)}
+.copy-editor-foot .ghost-danger:hover{background:rgba(255,150,128,.15)}
+.copy-editor-foot .primary{height:34px}
+.copy-scrim{position:absolute;inset:0;z-index:50;background:rgba(2,9,13,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s}
+.copy-scrim.is-open{opacity:1;visibility:visible;pointer-events:auto}
+.copy-history{position:absolute;top:0;right:0;bottom:0;z-index:60;width:min(440px,94vw);display:flex;flex-direction:column;background:rgba(7,20,28,.988);border-left:1px solid rgba(255,255,255,.12);box-shadow:-30px 0 80px rgba(0,0,0,.48);transform:translateX(104%);transition:transform .44s cubic-bezier(.16,.84,.24,1),visibility .44s;visibility:hidden;pointer-events:none}
+.copy-history.is-open{transform:none;visibility:visible;pointer-events:auto}
+.copy-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:26px 24px 19px;border-bottom:1px solid rgba(255,255,255,.1)}
+.copy-history-head small{display:block;font-family:Bahnschrift,Consolas,monospace;font-size:10.5px;font-weight:700;letter-spacing:.2em;color:#ffd27d;margin-bottom:5px}
+.copy-history-head h2{font-size:25px;line-height:1.25;font-weight:800;letter-spacing:.04em;color:#f6fbf8}
+.copy-history-note{padding:15px 24px 2px;font-size:12.5px;line-height:1.7;color:#95b4b6;letter-spacing:.02em}
+.copy-history-list{flex:1;overflow-y:auto;padding:13px 15px 30px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.17) transparent}
+.copy-hist-item{padding:12px 14px 13px;border:1px solid rgba(255,255,255,.085);border-radius:12px;background:rgba(255,255,255,.04)}
+.copy-hist-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.copy-hist-kind{display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:4px;border:1px solid rgba(125,232,207,.35);background:rgba(125,232,207,.09);color:#8debd7;font-size:10.5px;font-weight:700;letter-spacing:.08em}
+.copy-hist-kind.placeholder{border-color:rgba(255,210,125,.36);background:rgba(255,210,125,.09);color:#ffd989}
+.copy-hist-revert{appearance:none;height:26px;padding:0 9px;border-radius:7px;border:1px solid rgba(255,255,255,.13);background:transparent;color:#c2d6d6;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.copy-hist-revert:hover{background:rgba(255,210,125,.1);border-color:rgba(255,210,125,.38);color:#ffe0a0}
+.copy-hist-orig,.copy-hist-new{font-size:13px;line-height:1.65;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:pre-wrap}
+.copy-hist-orig{color:#829fa2;text-decoration:line-through;text-decoration-color:rgba(160,190,190,.35)}
+.copy-hist-new{margin-top:5px;color:#eff8f4}
+.copy-hist-new:empty::before,.copy-hist-orig:empty::before{content:"（留空）";color:#739396;text-decoration:none;font-style:italic}
+.copy-history-empty{margin:38px 18px;text-align:center;color:#8eabad;font-size:13px;line-height:1.9}
+.copy-history-empty b{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 14px;border-radius:50%;border:1px dashed rgba(255,210,125,.38);color:#ffd27d;font-size:22px;font-weight:500}
+body.copy-editing #app{cursor:text}
+body.copy-editing .main-progress{opacity:0;pointer-events:none}
+body.copy-editing #app a,body.copy-editing #app button{cursor:text}
+@media(max-width:860px){
+  .copy-toggle{top:auto;right:14px;bottom:20px}
+  body[data-view="main"] .copy-toggle{bottom:94px}
+  body.copy-editing .copy-toggle{display:none}
+  .copy-dock,body.copy-editing .copy-dock{left:10px;right:10px;bottom:10px;max-width:none;transform:translateY(12px);flex-wrap:wrap;gap:7px 8px;padding:9px 10px 9px 13px;border-radius:16px}
+  body.copy-editing .copy-dock{transform:none}
+  .copy-status{flex:1 1 auto;font-size:12px;min-width:0}
+  .copy-chip{height:31px;padding:0 10px;font-size:12px;flex:none}
+  .copy-actions{display:flex;flex:1 1 100%;justify-content:flex-end;gap:5px}
+  .copy-actions button{height:33px;padding:0 10px;font-size:12px;flex:1}
+  .copy-editor{bottom:112px;width:calc(100vw - 20px);max-height:calc(100vh - 132px);padding:15px 15px 13px;border-radius:16px}
+  .copy-orig-wrap{max-height:64px;margin-top:9px}
+  .copy-field-label{margin-top:10px}
+  #copy-input{font-size:16px;min-height:74px}
+  .copy-occurrence{font-size:11.5px}
+  .copy-history-head{padding:22px 18px 16px}
+  .copy-history-note{padding:13px 18px 0}
+  .copy-history-list{padding:11px 10px 24px}
+}
+@media(max-width:380px){
+  .copy-actions button{padding:0 7px;font-size:11.5px}
+  .copy-editor-foot .ghost-danger{padding:0 9px}
+}
+@media(prefers-reduced-motion:reduce){#copy-ui *{animation:none!important;transition:none!important}}
+
+/* 抽屉开着时仍能找到改字入口；进入改字后由底部工具条接管。 */
+body.drawer-open .copy-toggle{right:74px}
+@media(max-width:860px){
+  body.drawer-open .copy-toggle{top:22px;bottom:auto;right:66px}
+  body.dock-open .copy-toggle{top:128px;bottom:auto;right:14px}
+  body.copy-editing .copy-toggle{display:none}
+}
+
+/* 下拉框选项改字：宽屏抽屉打开时让状态条留在左侧空白区，不盖事件正文 */
+@media(min-width:1040px){body.drawer-open .copy-dock,body.drawer-open.copy-editing .copy-dock{left:calc((100vw - 520px) / 2);}}
+.copy-select-palette{margin-top:9px;padding:9px 11px 10px;border:1px solid rgba(125,232,207,.17);border-radius:9px;background:rgba(125,232,207,.045)}
+.copy-select-palette[hidden]{display:none}
+.copy-select-head{display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.4}
+.copy-select-head span{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#8debd7}
+.copy-select-head small{font-size:11px;color:#82a9aa}
+.copy-select-opts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;max-height:112px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.17) transparent}
+#copy-ui .copy-select-opt{appearance:none;height:auto;min-height:27px;padding:2px 9px;border-radius:6px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.04);color:#bfd5d4;font-family:inherit;font-size:12px;line-height:1.45;cursor:pointer;white-space:nowrap}
+#copy-ui .copy-select-opt:hover{border-color:rgba(125,232,207,.4);color:#effbf6;background:rgba(125,232,207,.09)}
+#copy-ui .copy-select-opt.is-active{border-color:rgba(255,210,125,.68);background:rgba(255,210,125,.14);color:#ffe1a1}
+@media(max-width:860px){.copy-select-palette{padding:8px 9px 9px}.copy-select-head small{font-size:10.5px}.copy-select-opts{max-height:64px;gap:4px}#copy-ui .copy-select-opt{min-height:26px;padding:2px 8px;font-size:11.5px}}
